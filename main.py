@@ -1,17 +1,28 @@
-"""One-line entry for make.fun: copies entry.txt into the output directory. Revised for clarity."""
+"""Hand a one-line entry to the make.fun grader."""
 import os
 from pathlib import Path
 
+ENTRY_FILE = "entry.txt"
+
+
+def fetch_line():
+    base = Path(__file__).resolve().parent
+    raw = (base / ENTRY_FILE).read_text(encoding="utf-8")
+    return raw.strip()
+
+
+def drop_line(line):
+    dest = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / ENTRY_FILE).write_text(line + "\n", encoding="utf-8")
+
+
 def main():
-    here = Path(__file__).resolve().parent
-    text = (here / "entry.txt").read_text(encoding="utf-8").strip()
-    if not text:
-        raise SystemExit("entry.txt is empty")
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    # A single-line entry stays a single line: no extra blank lines added.
-    payload = text + "\n"
-    (out_dir / "entry.txt").write_text(payload, encoding="utf-8")
+    line = fetch_line()
+    if not line:
+        raise SystemExit("entry file is empty")
+    drop_line(line)
+
 
 if __name__ == "__main__":
     main()
